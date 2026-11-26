@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071017">
+  <meta name="description" content="A quiet artificial-life ecosystem. Real genomes, natural selection, lineage history, and a persistent living world.">
+  <title>Terrarium — a living little world</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✳</span><span>terrarium<span class="brand-dot">.</span></span><span class="version">v1</span></div>
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus" role="status" aria-live="polite">Starting…</span>
+        <button class="icon-button" id="settingsButton" type="button" aria-label="Open settings" title="Settings" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M4 16h16M9 5v6M16 13v6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="habitat" id="habitat">
+      <canvas id="worldCanvas" aria-label="Live view of simulated organisms and mineral environment" role="img"></canvas>
+      <div class="edge-shade" aria-hidden="true"></div>
+      <div class="habitat-header">
+        <div class="eyebrow"><span class="pulse-dot"></span><span id="liveStatus">ESTABLISHING HABITAT</span></div>
+        <div class="tick-count" id="tickCount">cycle 0</div>
+      </div>
+      <section class="extinction-notice" id="extinctionNotice" hidden aria-live="polite">
+        <span class="extinction-symbol">✳</span>
+        <h2>Stillness.</h2>
+        <p>Every lineage has ended. This world won't silently restart.</p>
+        <button class="secondary-button" id="extinctionReset" type="button">Begin a new world</button>
+      </section>
+      <div class="habitat-bottom">
+        <div class="metrics" aria-label="Live evolutionary measurements">
+          <div><span class="metric-number" id="populationValue">—</span><span class="metric-label">organisms</span></div>
+          <div><span class="metric-number" id="genotypesValue">—</span><span class="metric-label">genomes</span></div>
+          <div><span class="metric-number" id="generationValue">—</span><span class="metric-label">mean generation</span></div>
+        </div>
+        <div class="controls">
+          <button class="play-button" id="pauseButton" type="button" aria-label="Pause simulation"><svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
+          <label class="speed-label" for="speedSelect">SPEED</label>
+          <select id="speedSelect" class="speed-select" aria-label="Simulation speed"><option value="0.5">½ ×</option><option value="1" selected>1 ×</option><option value="4">4 ×</option><option value="16">16 ×</option></select>
+          <div class="controls-spacer"></div>
+          <button class="quiet-button" id="historyButton" type="button" aria-expanded="false" aria-controls="historyPanel">History <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </main>
+
+    <section class="below" id="historyPanel" hidden aria-labelledby="historyHeading">
+      <div class="section-heading"><h2 id="historyHeading">Evolutionary record</h2><span id="historyCaption">Sampled every 256 cycles</span></div>
+      <div class="chart-box"><canvas id="populationChart" role="img" aria-label="Population history chart"></canvas></div>
+      <div class="stats-row"><span id="historyParts">— body parts</span><span id="historyLineages">— lineages</span><span id="historyBirths">— births</span></div>
+      <div class="event-list" id="eventList" aria-label="Most recent evolutionary events"></div>
+      <button type="button" class="text-button" id="csvButton">Export measurement CSV ↗</button>
+    </section>
+
+    <section class="settings" id="settingsPanel" hidden aria-labelledby="settingsHeading">
+      <div class="section-heading"><h2 id="settingsHeading">Habitat controls</h2><span>Changes are recorded</span></div>
+      <label class="setting-row"><span>Inherited mutations<small>Disable to run a genetic control</small></span><input type="checkbox" id="mutationToggle" checked></label>
+      <label class="setting-slider"><span>Sunlight <output id="lightOutput">100%</output></span><input id="lightSlider" type="range" min="0" max="200" step="10" value="100"></label>
+      <label class="setting-slider"><span>Mineral seep <output id="seepOutput">100%</output></span><input id="seepSlider" type="range" min="0" max="200" step="10" value="100"></label>
+      <label class="setting-row"><span>Ambient mineral field<small>Rendering only, not an ecological change</small></span><input type="checkbox" id="fieldToggle" checked></label>
+      <div class="setting-actions">
+        <button class="secondary-button" id="exportButton" type="button">Export world</button>
+        <button class="secondary-button" id="importButton" type="button">Import save</button>
+        <input id="importFile" type="file" accept=".json,.terrarium.json,application/json" hidden>
+      </div>
+      <p class="settings-hint">Resizing the window reshapes the simulated habitat and redistributes mineral mass. Saves are local to this browser.</p>
+      <button class="danger-button" id="resetButton" type="button">Start a new world…</button>
+    </section>
+    <footer class="footer"><span>Life, not a screensaver.</span><span id="habitatSize">256 × 256 cells</span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="catchupOverlay" hidden>
+    <section class="catchup-modal" role="dialog" aria-modal="true" aria-labelledby="catchupHeading" aria-describedby="catchupDescription">
+      <div class="modal-symbol" aria-hidden="true">◌</div>
+      <div class="eyebrow">TIME AWAY</div>
+      <h2 id="catchupHeading">The habitat has been resting.</h2>
+      <p id="catchupDescription">The simulation was paused while you were away. You can execute the missing cycles now, or resume from the last save.</p>
+      <div class="time-debt"><strong id="debtSteps">—</strong><span id="debtDuration">—</span></div>
+      <div class="catchup-progress" id="catchupProgress" hidden><div id="catchupProgressFill"></div></div>
+      <div class="catchup-actions" id="catchupChoices">
+        <button class="primary-button" id="catchupChunk" type="button">Simulate next 50,000 cycles</button>
+        <button class="secondary-button" id="catchupAll" type="button">Simulate entire backlog</button>
+        <button class="text-button" id="catchupSkip" type="button">Skip missed time and resume</button>
+      </div>
+      <div id="catchupRunning" class="catchup-actions" hidden>
+        <p id="catchupRunningStatus" role="status" aria-live="polite">Evolving…</p>
+        <button class="secondary-button" id="catchupStop" type="button">Stop after this batch</button>
+      </div>
+      <p class="modal-note">Only completed simulation steps count. Catch-up is cancellable and may take time on slower computers.</p>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

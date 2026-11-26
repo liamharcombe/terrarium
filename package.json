@@ -1,0 +1,14 @@
+{
+  "name": "terrarium-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small evolving ecosystem for GitHub Pages; no build or runtime dependencies.",
+  "scripts": {
+    "test": "node --test",
+    "headless": "node tools/headless.mjs",
+    "experiment": "node tools/experiment.mjs",
+    "check": "node --check src/app.js && node --check src/engine/world.js && node --check src/storage.js && node --test"
+  },
+  "engines": {"node": ">=20"}
+}
