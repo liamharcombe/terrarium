@@ -39,7 +39,7 @@ These are selection and survival differences under contrasting environmental pre
 
 ## Outstanding validation
 
-- Open the site in Firefox and Chromium to inspect layout, actual Canvas2D rendering, IndexedDB saving, import/export, window resizing and tab-visibility catch-up.
+- Open the site in Firefox and Chromium to inspect layout, actual Canvas2D rendering, IndexedDB saving, import/export, window resizing and resuming from the last saved cycle after tab visibility changes.
 - Profile CPU and memory in the user's actual Linux browser at the normal target speed and 16× speed.
 - Run >100,000-cycle trials at default world size across many seeds and monitor cap hits, extinction, net resource flux and lineage turnover.
 - Compare mutation-on/off and evolved-vs-ancestor fitness in matched experimental environments.

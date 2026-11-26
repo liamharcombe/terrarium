@@ -1,10 +1,11 @@
 import { World } from './engine/world.js';
 import { Renderer } from './render.js';
 import { openStore, loadWorld, saveWorld, downloadWorld, importEnvelope,
-  calculateMissedSteps, formatSteps } from './storage.js';
+  formatSteps } from './storage.js';
 
 const TICKS_PER_SECOND = 8;
 const CHUNK_SIZE = 50_000;
+const AUTOSAVE_INTERVAL_MS = 5_000;
 const $ = id => document.getElementById(id);
 const nfmt = new Intl.NumberFormat('en-GB');
 const canvas = $('worldCanvas');
@@ -17,7 +18,6 @@ let catchupRunning = false;
 let stopCatchup = false;
 let showField = true;
 let speed = 1;
-let inactiveAt = 0;
 let lastFrame = performance.now(), lastDraw = 0, lastStats = 0, accumulator = 0;
 let saveQueue = Promise.resolve();
 let toastTimer = 0;
@@ -272,14 +272,12 @@ function setupControls() {
       const imported = importEnvelope(await file.text());
       if (!confirm(`Replace your current world with the imported world at cycle ${nfmt.format(imported.world.tick)}?`)) return;
       world = imported.world;
-      pendingCatchup = Math.min(365*86400*TICKS_PER_SECOND,
-        imported.pendingCatchup + calculateMissedSteps(imported.savedAt));
+      pendingCatchup = 0;
       paused = false; accumulator = 0;
       updatePlayButton(); updateSettings();
       reshapeToWindow();
       renderer.lastFieldTick = -1;
       refreshStats();
-      showCatchup();
       await save();
       showToast('World imported and saved locally.');
     } catch (error) {
@@ -308,23 +306,16 @@ function setupControls() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopCatchup = true;
-      inactiveAt = Date.now();
       save();
-    } else if (inactiveAt) {
-      const steps = calculateMissedSteps(inactiveAt);
-      inactiveAt = 0;
+    } else {
       accumulator = 0;
       lastFrame = performance.now();
-      if (steps >= TICKS_PER_SECOND*30) {
-        pendingCatchup = Math.min(365*86400*TICKS_PER_SECOND, pendingCatchup+steps);
-        showCatchup();
-      }
     }
   });
   window.addEventListener('pagehide', () => { if (!didSaveFail) void save(); });
   setInterval(() => {
     if (!document.hidden && !catchupRunning) void save();
-  }, 30_000);
+  }, AUTOSAVE_INTERVAL_MS);
 }
 function frame(now) {
   if (!world) return;
@@ -356,8 +347,8 @@ async function start() {
     if (result.checkpoint) {
       const {checkpoint} = result;
       world = checkpoint.world;
-      pendingCatchup = Math.min(365*86400*TICKS_PER_SECOND,
-        checkpoint.pendingCatchup+calculateMissedSteps(checkpoint.savedAt));
+      // Resume from the last saved cycle. Time spent away is deliberately ignored.
+      pendingCatchup = 0;
       if (result.corrupt) showToast('Recovered the previous valid checkpoint after a damaged save.');
       else showToast('Living world restored from local storage.');
     } else {
@@ -377,8 +368,6 @@ async function start() {
   updateSettings(); updatePlayButton();
   reshapeToWindow();
   refreshStats();
-  if (pendingCatchup >= TICKS_PER_SECOND*30) showCatchup();
-  else pendingCatchup = 0;
   requestAnimationFrame(frame);
 }
 void start();

@@ -52,20 +52,13 @@ No Python is needed on GitHub Pages. Python here is only for a convenient local 
 - **Settings:** toggle genetic mutation, change light and mineral seep (both alter selection pressures), show/hide mineral background, export or import a world, or deliberately start a new world.
 - **Extinction:** the screen tells you when all lineages have died. There is no invisible reseeding; only a deliberate new world starts organisms again.
 
-## Automatic saves and optional time-away catch-up
+## Automatic saves and resuming
 
-The complete world is checkpointed automatically in the browser's **IndexedDB**, roughly every 30 seconds and when the tab becomes hidden, plus after important controls are used. This includes the mineral field, every organism's genome and energy, population ancestry, RNG state, tick counter, environmental conditions and bounded historical samples. Recomputable spatial scratch buffers are rebuilt on load. Two alternating save slots with validation checksums make it possible to recover a previous checkpoint if the newest is damaged.
+The complete world is checkpointed automatically in the browser's **IndexedDB**, roughly every 5 seconds and when the tab becomes hidden, plus after important controls are used. This includes the mineral field, every organism's genome and energy, population ancestry, RNG state, tick counter, environmental conditions and bounded historical samples. Recomputable spatial scratch buffers are rebuilt on load. Two alternating save slots with validation checksums make it possible to recover a previous checkpoint if the newest is damaged.
 
 **Caveats:** IndexedDB is scoped to the site's origin and browser profile; it may be wiped by private browsing, storage-clearing tools or browser storage policies. A save on tab close cannot always finish, hence periodic checkpoints. The best protection for a world you care about is **Settings → Export world** to save a `.terrarium.json` file and keep an extra copy. Importing one overwrites your current local world after confirmation. Your world is **not** uploaded to GitHub or anyone's servers.
 
-When you return after an absence of at least 30 seconds, Terrarium offers **Option 4 — optional accelerated catch-up**:
-
-1. It uses the elapsed real-world time since the last saved checkpoint and a canonical **8 cycles/second** to calculate missing simulation cycles. For example, 1 hour of absence = 28,800 cycles.
-2. You can **run the next 50,000 cycles**, **run the full remaining backlog**, or **skip the missing time** and resume from the last actual cycle.
-3. Catch-up runs the *same deterministic world.step()* used in normal play. Actual organisms are born, mutate, compete and die; there is no fake clock jump. Work runs in small cancellable batches, with progress and an intermediate checkpoint every 5,000 executed cycles.
-4. If you stop, the unexecuted backlog remains offered. Nothing progresses while the page is closed; catch-up uses your local CPU only **after** reopening.
-
-To bound stored metadata, at most one year of canonical offline cycles is queued. This ceiling is **not** a guarantee that simulating a year is fast or practical: executing millions of genuine steps may take a long time. You can skip the backlog at any time. Tabs hidden while open are paused too. Very short absences (less than 30 seconds) are simply resumed without a prompt.
+When you return after the page has been closed or hidden, the simulation resumes from the last saved cycle. Elapsed real-world time is not converted into simulation cycles, so reopening never prompts you or jumps the world forward.
 
 ## Run scientific checks (optional, requires Node.js 20+)
 
@@ -91,7 +84,7 @@ terrarium-github-pages/
 ├── favicon.svg
 ├── .nojekyll                   # Serve files without Jekyll processing
 ├── src/
-│   ├── app.js                  # Controls, clock, optional catch-up, history
+│   ├── app.js                  # Controls, clock, persistence and history
 │   ├── render.js               # Actual body-part Canvas 2D rendering
 │   ├── storage.js              # IndexedDB, two-slot save, backup export
 │   └── engine/
@@ -117,7 +110,7 @@ terrarium-github-pages/
 - The model has explicit energetics but is not a complete thermodynamic or chemical model.
 - Individual bodies are limited to 32 parts, the living population to 800 organisms and historical rings are bounded. Hitting the population cap can distort selection; inspect populations in long experiments.
 - Reproducible future trajectories are tested in the **same JavaScript runtime**. Cross-browser math implementations can differ slightly, so bit-for-bit identical long runs on every browser are not guaranteed.
-- No battery/CPU guarantees are made for every device. Normal mode is intentionally conservative; intensive catch-up and 16× mode use more CPU.
+- No battery/CPU guarantees are made for every device. Normal mode is intentionally conservative; 16× mode uses more CPU.
 
 ## License
 

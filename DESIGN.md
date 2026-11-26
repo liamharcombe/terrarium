@@ -48,5 +48,5 @@ We do **not** claim an eternally stable ecosystem, abiogenesis, unconstrained mu
 
 1. Quantify extinction fraction and resource-driven steady-state dynamics across seeds and habitat aspect ratios.
 2. Run mutation-enabled and disabled populations for 100k+ ticks across many replicates and compare descendant fitness after reciprocal transplants.
-3. Quantify actual CPU and memory on a representative integrated-graphics laptop, for normal 1× and catch-up.
+3. Quantify actual CPU and memory on a representative integrated-graphics laptop, for normal 1× and 16× mode.
 4. Revisit motor placement and mechanical torque only if ancestry data suggests structural evolution would be better supported by the added complexity.
