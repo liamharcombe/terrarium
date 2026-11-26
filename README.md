@@ -44,6 +44,7 @@ No Python is needed on GitHub Pages. Python here is only for a convenient local 
 
 ## Controls
 
+- **UI visibility:** press **U** to reveal or hide the controls and status overlays. The simulation itself always fills the browser window.
 - **Pause/play:** stop and resume executed simulation steps without changing organisms.
 - **Speed:** ½×, 1×, 4× or 16×. At 1× the target is **8 simulation cycles per elapsed second**, as CPU capacity permits. Rendering is capped to roughly 12 frames/sec.
 - **Resize the browser window:** the actual world grid changes width and height to match the habitat aspect. Organisms keep their normalized positions, mineral mass is conservatively remapped, and an environmental-resize event enters the history. The original area target remains approximately 65,536 cells, constrained to 32–512 cells per side. This is **not** just a stretched image.

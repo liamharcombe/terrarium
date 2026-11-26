@@ -151,6 +151,10 @@ function showCatchup() {
   $('catchupProgress').hidden = !catchupRunning;
 }
 
+function setUiVisible(visible) {
+  document.body.classList.toggle('ui-visible', visible);
+}
+
 async function doCatchup(maxSteps) {
   if (catchupRunning || pendingCatchup <= 0) return;
   catchupRunning = true;
@@ -220,6 +224,12 @@ async function resetWorld() {
   showToast('A new world has begun.');
 }
 function setupControls() {
+  document.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() !== 'u' || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.closest?.('input, select, textarea, [contenteditable="true"]')) return;
+    event.preventDefault();
+    setUiVisible(!document.body.classList.contains('ui-visible'));
+  });
   $('pauseButton').addEventListener('click', () => {
     paused = !paused; accumulator = 0; updatePlayButton(); updateExtinction();
   });
